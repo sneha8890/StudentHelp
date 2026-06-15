@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+streamlit
+requests
+trafilatura
+pypdf
+youtube-transcript-api
+python-multipart
+beautifulsoup4
