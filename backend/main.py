@@ -1,11 +1,15 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 from typing import Optional
-from backend.extraaction_service import (
+from extraaction_service import (
     extract_url, 
     extract_pdf, 
     extract_youtube, 
     extract_text
+)
+
+from gemini_services import (
+    summarize_content
 )
 
 
@@ -16,13 +20,31 @@ from pydantic import BaseModel
 class YoutubeRequest(BaseModel):
     url: str
 
+class URLRequest(BaseModel):
+    url: str
+
+class TextRequest(BaseModel):
+    text: str
+
+class PDFRequest(BaseModel):
+    pdf_path: str
+
+class YoutubeRequest(BaseModel):
+    url: str
+
+class SummaryRequest(
+    BaseModel
+):
+    content: str
+
 @app.post("/extract/url")
-def extract_url_content(url: str):
-    return extract_url(url)
+def extract_url_content(request: URLRequest):
+    return {"content": extract_url(request.url)}
 
 @app.post("/extract/pdf")
-def extract_pdf_content(pdf_path: str):
-    return extract_pdf(pdf_path)
+def extract_pdf_content(request: PDFRequest):
+    return {"content": extract_pdf(request.pdf_path)}
+
 @app.post("/extract/youtube")
 def extract_youtube_content(
     request: YoutubeRequest
@@ -41,10 +63,16 @@ def extract_youtube_content(
         }
 
     return {
-        "success": True,
-        "content": content
+        "content": content,
     }
 
 @app.post("/extract/text")
-def extract_text_content(text: str):
-    return extract_text(text)
+def extract_text_content(request: TextRequest):
+    return {"content": extract_text(request.text)}
+
+@app.post("/summarize")
+def summarize(request: SummaryRequest):
+
+    summary = summarize_content(request.content)
+
+    return summary
