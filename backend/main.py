@@ -9,7 +9,9 @@ from extraaction_service import (
 )
 
 from gemini_services import (
-    summarize_content
+    summarize_content,
+    generate_mcq,
+    generate_subjective_questions
 )
 
 
@@ -32,9 +34,10 @@ class PDFRequest(BaseModel):
 class YoutubeRequest(BaseModel):
     url: str
 
-class SummaryRequest(
-    BaseModel
-):
+class SummaryRequest(BaseModel):
+    content: str
+
+class ExamRequest(BaseModel):
     content: str
 
 @app.post("/extract/url")
@@ -76,3 +79,17 @@ def summarize(request: SummaryRequest):
     summary = summarize_content(request.content)
 
     return summary
+
+@app.post("/mcq")
+def mcq(request: ExamRequest):
+
+    mcq = generate_mcq(request.content)
+
+    return  mcq
+
+@app.post("/subjective")
+def subjective(request: ExamRequest):
+
+    questions = generate_subjective_questions(request.content)
+
+    return questions

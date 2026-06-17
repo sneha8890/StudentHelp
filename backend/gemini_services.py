@@ -4,8 +4,9 @@ import google.generativeai as genai
 
 genai.configure(
     api_key=os.getenv(
-        "GEMINI_API_KEY"
+        #"GEMINI_API_KEY"
     )
+    
 )
 
 model = genai.GenerativeModel(
@@ -101,3 +102,134 @@ def summarize_content(content):
             "key_concepts": [],
             "takeaways": []
         }
+    
+def generate_mcq(content, num_questions=5):
+
+    prompt = f"""
+    You are an expert educational assistant.
+
+    Analyze the study material below.
+
+    Generate {num_questions} multiple-choice questions based on the content.
+
+    Each question should have 4 options (A, B, C, D) and only one correct answer.
+
+    Return ONLY valid JSON in the following format:
+
+    {{ "mcqs": [
+        {{
+            "question": "Question text",
+            "options": {{
+                "A": "Option A",
+                "B": "Option B",
+                "C": "Option C",
+                "D": "Option D"
+            }},
+            "answer": "Correct option (A/B/C/D)"
+        }},
+        ...
+        ]
+    }}
+
+    Study Material:
+
+    {content[:10000]}
+    """
+
+    response = model.generate_content(
+        prompt
+    )
+
+    text = response.text.strip()
+
+    if text.startswith("```json"):
+        text = (
+            text
+            .replace(
+                "```json",
+                ""
+            )
+            .replace(
+                "```",
+                ""
+            )
+            .strip()
+        )
+
+    try:
+
+        return json.loads(text)
+
+    except Exception as e:
+
+        print(
+            "JSON Parse Error:",
+            e
+        )
+
+        print(text)
+
+        return []
+    
+def generate_subjective_questions(content, num_questions=5):
+
+    prompt = f"""
+    You are an expert educational assistant.
+
+    Analyze the study material below.
+
+    Generate {num_questions} subjective questions based on the content.
+
+    Each question should be open-ended and encourage critical thinking.
+
+    Return ONLY valid JSON in the following format:
+
+    {{ 
+        "subjective": [
+            "Question 1",
+            "Question 2",
+            "Question 3",
+            "Question 4",
+            "Question 5"
+        ]
+    }}
+
+    Study Material:
+
+    {content[:10000]}
+    """
+
+    response = model.generate_content(
+        prompt
+    )
+
+    text = response.text.strip()
+
+    if text.startswith("```json"):
+        text = (
+            text
+            .replace(
+                "```json",
+                ""
+            )
+            .replace(
+                "```",
+                ""
+            )
+            .strip()
+        )
+
+    try:
+
+        return json.loads(text)
+
+    except Exception as e:
+
+        print(
+            "JSON Parse Error:",
+            e
+        )
+
+        print(text)
+
+        return []
