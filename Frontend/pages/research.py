@@ -1,20 +1,114 @@
 import streamlit as st
+import requests
 
-st.title("🔍 Research Agent")
-
-content = st.session_state.get(
-"content",
-""
+BACKEND_URL = (
+    "http://localhost:8000"
 )
 
-if not content:
+st.title(
+    "🔍 Research Agent"
+)
 
-    st.warning(
-        "Load content first."
+query = st.text_input(
+    "What do you want to research?"
+)
+
+if st.button(
+    "Start Research"
+):
+
+    if not query:
+
+        st.warning(
+            "Enter a topic."
+        )
+
+    else:
+
+        with st.spinner(
+            "Researching..."
+        ):
+
+            response = requests.post(
+                f"{BACKEND_URL}/research",
+                json={
+                    "query": query
+                }
+            )
+
+            st.session_state[
+                "research"
+            ] = response.json()
+
+result = st.session_state.get(
+    "research"
+)
+
+if result:
+
+    st.divider()
+
+    st.subheader(
+        "📌 Executive Summary"
     )
 
-    st.stop()
+    for item in result.get(
+        "summary",
+        []
+    ):
 
-st.info(
-    "Research Agent will be implemented on Day 4."
-)
+        st.markdown(
+            f"• {item}"
+        )
+
+    st.subheader(
+        "🔍 Key Findings"
+    )
+
+    for item in result.get(
+        "findings",
+        []
+    ):
+
+        st.markdown(
+            f"• {item}"
+        )
+
+    st.subheader(
+        "📚 Important Concepts"
+    )
+
+    for item in result.get(
+        "concepts",
+        []
+    ):
+
+        st.markdown(
+            f"• {item}"
+        )
+
+    st.subheader(
+        "🚀 Future Directions"
+    )
+
+    for item in result.get(
+        "future",
+        []
+    ):
+
+        st.markdown(
+            f"• {item}"
+        )
+
+    st.subheader(
+        "🔗 Sources"
+    )
+
+    for source in result.get(
+        "sources",
+        []
+    ):
+
+        st.markdown(
+            f"- {source}"
+        )

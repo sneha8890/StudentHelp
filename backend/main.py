@@ -11,9 +11,12 @@ from extraaction_service import (
 from gemini_services import (
     summarize_content,
     generate_mcq,
-    generate_subjective_questions
+    generate_subjective_questions,
+    research_topic
 )
-
+import os
+print(os.listdir())
+from research_service import (search_web)
 
 app = FastAPI()
 
@@ -39,6 +42,9 @@ class SummaryRequest(BaseModel):
 
 class ExamRequest(BaseModel):
     content: str
+
+class ResearchRequest(BaseModel):
+    query: str
 
 @app.post("/extract/url")
 def extract_url_content(request: URLRequest):
@@ -93,3 +99,19 @@ def subjective(request: ExamRequest):
     questions = generate_subjective_questions(request.content)
 
     return questions
+
+@app.post("/research")
+def research(
+    request: ResearchRequest
+):
+
+    search_results = search_web(
+        request.query
+    )
+
+    report = research_topic(
+        request.query,
+        search_results
+    )
+
+    return report

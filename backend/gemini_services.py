@@ -3,9 +3,10 @@ import json
 import google.generativeai as genai
 
 genai.configure(
-    api_key=os.getenv(
+    api_key=#os.getenv(
         #"GEMINI_API_KEY"
-    )
+        "AQ.Ab8RN6Kw4SmbyvvBqzToLzFt_PBQmI2HyP8pXQ_nGXL5kC1Nag"
+    #)
     
 )
 
@@ -233,3 +234,121 @@ def generate_subjective_questions(content, num_questions=5):
         print(text)
 
         return []
+
+def research_topic(
+    query,
+    search_results
+):
+
+    context = ""
+
+    sources = []
+
+    for result in search_results:
+
+        context += f"""
+        Title:
+        {result.get("title", "")}
+
+        Content:
+        {result.get("content", "")}
+
+        URL:
+        {result.get("url", "")}
+
+        ------------------
+        """
+
+        sources.append(
+            result.get(
+                "url",
+                ""
+            )
+        )
+
+    prompt = f"""
+    You are an expert research analyst.
+
+    Research Topic:
+
+    {query}
+
+    Search Results:
+
+    {context}
+
+    Return ONLY valid JSON.
+
+    {{
+        "summary": [
+            "point1",
+            "point2",
+            "point3",
+            "point4",
+            "point5"
+        ],
+        "findings": [
+            "finding1",
+            "finding2",
+            "finding3",
+            "finding4",
+            "finding5"
+        ],
+        "concepts": [
+            "concept1",
+            "concept2",
+            "concept3",
+            "concept4",
+            "concept5"
+        ],
+        "future": [
+            "future1",
+            "future2",
+            "future3"
+        ]
+    }}
+    """
+
+    response = model.generate_content(
+        prompt
+    )
+
+    text = response.text.strip()
+
+    if text.startswith("```json"):
+
+        text = (
+            text
+            .replace(
+                "```json",
+                ""
+            )
+            .replace(
+                "```",
+                ""
+            )
+            .strip()
+        )
+
+    try:
+
+        result = json.loads(text)
+
+        result["sources"] = sources
+
+        return result
+
+    except Exception as e:
+
+        print(
+            "Research Parse Error:",
+            e
+        )
+
+        return {
+            "summary": [],
+            "findings": [],
+            "concepts": [],
+            "future": [],
+            "sources": sources
+        }
