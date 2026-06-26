@@ -4,8 +4,7 @@ import google.generativeai as genai
 
 genai.configure(
     api_key=#os.getenv(
-        #"GEMINI_API_KEY"
-        "AQ.Ab8RN6Kw4SmbyvvBqzToLzFt_PBQmI2HyP8pXQ_nGXL5kC1Nag"
+        "GEMINI_API_KEY"
     #)
     
 )
